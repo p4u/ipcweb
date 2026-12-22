@@ -21,7 +21,7 @@ const en = original(event);
       <span class="tag only-past">{t('event_ended')}</span>
     </p>
     {link && <H {...en}><a href={href(lang, event.path)}>{event.data.title}</a></H>}
-    {link && <p class="soft" style="margin-block-start:.5rem" {...en}>{event.description}</p>}
+    {link && event.body && <p class="soft" style="margin-block-start:.5rem" {...en}>{event.description}</p>}
     {!event.data.cancelled && (
       <div class="actions only-upcoming noprint">
         {event.data.register && <a class="btn" href={event.data.register} rel="noopener">{t('register')}</a>}

@@ -11,8 +11,10 @@ const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').repl
 export interface Heading { depth: number; text: string; id: string }
 
 function localLink(url: string, lang: string) {
+  if (url.startsWith('www.')) return `https://${url}`;
+  if (/^[a-z][\w+.-]*:/i.test(url) && !/^(https?|mailto|tel):/i.test(url)) throw new Error(`The link "${url}" is not a web address.`);
   if (!url.startsWith('/') || url.startsWith('//')) return url;
-  if (/\.\w+$/.test(url) || langs.includes(url.split('/')[1])) return asset(url);
+  if (/\.\w+$/.test(url.split(/[?#]/)[0]) || langs.includes(url.split('/')[1])) return asset(url);
   return href(lang, url);
 }
 
@@ -20,7 +22,16 @@ function localLink(url: string, lang: string) {
  * Renders a content file's Markdown. A YouTube address alone on a line becomes
  * a player, and links starting with "/" stay in the reader's language.
  */
-export async function renderMarkdown(source: string, lang: string) {
+export async function renderMarkdown(source: string, lang: string, file = 'the text') {
+  try {
+    return await render(source, lang);
+  } catch (e) {
+    // marked adds a request to report the error to its authors.
+    throw new Error(`${file}: ${(e as Error).message.split('\nPlease report')[0]}`);
+  }
+}
+
+async function render(source: string, lang: string) {
   const headings: Heading[] = [];
   const images = new Map<string, { src: string; width: number; height: number }>();
   const marked = new Marked({
@@ -29,6 +40,10 @@ export async function renderMarkdown(source: string, lang: string) {
       if (token.type === 'image') images.set(token.href, await bodyImage(token.href));
     },
     renderer: {
+      html({ text }) {
+        if (/^\s*<!--/.test(text)) return '';
+        throw new Error(`Remove the HTML code ${text.trim().slice(0, 60)}`);
+      },
       heading({ tokens, depth }) {
         const html = this.parser.parseInline(tokens);
         const text = html.replace(/<[^>]+>/g, '');
@@ -49,7 +64,11 @@ export async function renderMarkdown(source: string, lang: string) {
       paragraph({ tokens, text }) {
         const video = /^\S+$/.test(text.trim()) ? parseVideo(text.trim()) : null;
         if (video) return videoHtml(video, '');
-        return `<p>${this.parser.parseInline(tokens)}</p>\n`;
+        // "**Section 7.**" can be linked and cited as #article-i-7.
+        const section = /^\*\*\p{L}+ (\d+)\./u.exec(text)?.[1];
+        const parent = headings.findLast((h) => h.depth === 2)?.id;
+        const id = section && parent ? ` id="${parent}-${section}"` : '';
+        return `<p${id}>${this.parser.parseInline(tokens)}</p>\n`;
       },
     },
   });

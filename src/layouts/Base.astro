@@ -33,12 +33,13 @@ const t = useT(lang);
 const isHome = path === '';
 const fullTitle = isHome ? `${title} (IPC)` : `${title} | ${t('site_name')}`;
 const canonical = absolute(translated ? lang : defaultLang, path);
-const card = image ?? new URL(asset('og.png'), Astro.site).href;
+const card = image ?? absolute(defaultLang, 'og.png');
 const mark = await getImage({ src: logo, width: 208, format: 'webp' });
 
 // The name of a language is written in its own script, which tells which font to preload.
+// Arabic pages also need the Latin one early: their spaces and digits come from it.
 const name = nameOf(lang);
-const preload = /\p{Script=Arabic}/u.test(name) ? [arabic400, arabic600]
+const preload = /\p{Script=Arabic}/u.test(name) ? [arabic400, arabic600, latin400, latin600]
   : /\p{Script=Hebrew}/u.test(name) ? [hebrew400, hebrew600] : [latin400, latin600];
 
 const nav = [
@@ -52,13 +53,14 @@ const more = [
 ];
 const current = (to: string) => (path === to || (to !== '' && path.startsWith(to)) ? 'page' : undefined);
 
-const founder = (await getPeople(defaultLang))[0];
+const founder = (await getPeople(defaultLang)).find((p) => p.slug === settings.founder);
+if (!founder) throw new Error(`content/settings.yml: there is no content/people/${settings.founder}.md for "founder:".`);
 const org = absolute(defaultLang) + '#organization';
 const trail = [{ name: t('nav_home'), path: '' }, ...crumbs];
 const graph = [
   {
     '@type': 'NGO', '@id': org, name: 'Israeli Palestinian Confederation', alternateName: 'IPC',
-    url: absolute(defaultLang), logo: new URL(asset('icon-512.png'), Astro.site).href, email: settings.email,
+    url: absolute(defaultLang), logo: absolute(defaultLang, 'icon-512.png'), email: settings.email,
     nonprofitStatus: 'Nonprofit501c3', address: settings.address, sameAs: Object.values(settings.social),
     founder: { '@type': 'Person', name: founder.data.title, url: absolute(defaultLang, 'about-us/') },
   },
@@ -106,7 +108,7 @@ const graph = [
     <nav class="langbar" aria-label={t('languages')}>
       <ul class="wrap">
         {langs.map((l) => (
-          <li><a href={href(l, path)} lang={l} hreflang={l} aria-current={l === lang ? 'true' : undefined}>{nameOf(l)}</a></li>
+          <li><a href={href(l, path === '404.html' ? '' : path)} lang={l} hreflang={l} aria-current={l === lang ? 'true' : undefined}>{nameOf(l)}</a></li>
         ))}
       </ul>
     </nav>

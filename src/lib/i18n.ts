@@ -5,6 +5,20 @@ import { parse } from 'yaml';
 const read = (file: string) => parse(fs.readFileSync(path.resolve('content', file), 'utf8'));
 
 export const settings = read('settings.yml');
+const known = {
+  text: ['email', 'address', 'founder', 'zelle', 'signup_honeypot', 'spotify_show'],
+  link: ['signup_action', 'contact_form', 'video_supporters', 'documentary_buy'],
+  optional: ['donate_link', 'social'],
+};
+for (const key of [...known.text, ...known.link]) {
+  if (typeof settings[key] !== 'string' || !settings[key].trim()) throw new Error(`content/settings.yml: "${key}:" is missing or empty.`);
+}
+for (const key of [...known.link, 'donate_link']) {
+  if (settings[key] && !/^https:\/\//.test(settings[key])) throw new Error(`content/settings.yml: "${key}:" must start with https://`);
+}
+for (const key of Object.keys(settings)) {
+  if (!Object.values(known).flat().includes(key)) throw new Error(`content/settings.yml: "${key}:" is not a known setting. Check the spelling.`);
+}
 
 export const defaultLang = 'en';
 // A language exists as soon as content/i18n/<code>.yml does; English comes first.

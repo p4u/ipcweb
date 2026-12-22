@@ -4,7 +4,7 @@ import Base from '../../layouts/Base.astro';
 import People from '../../components/People.astro';
 import Signup from '../../components/Signup.astro';
 import { byNewest, getItems, getPeople, original, type Item } from '../../lib/content';
-import { absolute, defaultLang, formatDate, href, langPaths, settings, useT } from '../../lib/i18n';
+import { absolute, defaultLang, formatDate, href, langPaths, langs, settings, useT } from '../../lib/i18n';
 import { findImage } from '../../lib/images';
 import { plainText, renderMarkdown, slugify, videoHtml } from '../../lib/markdown';
 import { parseVideo } from '../../lib/youtube.mjs';
@@ -12,11 +12,13 @@ import { parseVideo } from '../../lib/youtube.mjs';
 export async function getStaticPaths() {
   const out = [];
   const seen = new Map<string, string>();
+  const reserved = ['events', 'recordings', 'news', ...langs];
   for (const { params, props } of langPaths()) {
     for (const kind of ['pages', 'recordings', 'news'] as const) {
       const items = (await getItems(kind, props.lang)).filter((i) => i.slug !== 'home');
       const dated = kind === 'pages' ? [] : [...items].sort(byNewest);
       for (const item of items) {
+        if (reserved.includes(item.slug)) throw new Error(`${item.file}: the name "${item.slug}" is already used by the site. Rename the file.`);
         const other = seen.get(`${props.lang}/${item.slug}`);
         if (other) throw new Error(`${item.file} and ${other} would have the same web address. Rename one of them.`);
         seen.set(`${props.lang}/${item.slug}`, item.file);
@@ -41,11 +43,11 @@ const is = (name: string) => kind === 'pages' && slug === name;
 
 const faq = is('frequently-asked-questions');
 const [lead, ...parts] = faq ? item.body.split(/^## +/m) : [item.body];
-const body = await renderMarkdown(lead, lang);
+const body = await renderMarkdown(lead, lang, item.file);
 const questions = await Promise.all(parts.map(async (part) => {
   const [question, ...rest] = part.split('\n');
   const answer = rest.join('\n').trim();
-  return { question: question.trim(), id: slugify(question), text: plainText(answer), html: (await renderMarkdown(answer, lang)).html };
+  return { question: question.trim(), id: slugify(question), text: plainText(answer), html: (await renderMarkdown(answer, lang, item.file)).html };
 }));
 const toc = is('constitution') ? body.headings.filter((h) => h.depth === 2 || h.depth === 3) : [];
 
@@ -59,7 +61,7 @@ const org = { '@id': absolute(defaultLang) + '#organization' };
 const inLanguage = item.translated ? lang : defaultLang;
 const day = data.date?.toISOString().slice(0, 10);
 const common = { name: data.title, description: item.description, url, inLanguage };
-const founder = is('about-us') ? (await getPeople(lang))[0] : null;
+const founder = is('about-us') ? (await getPeople(lang)).find((p) => p.slug === settings.founder) : null;
 const jsonld: Record<string, unknown>[] =
   kind === 'recordings' && video?.id ? [{
     '@type': 'VideoObject', ...common, thumbnailUrl: video.thumbnail, uploadDate: `${day}T00:00:00Z`,
@@ -97,6 +99,7 @@ const jsonld: Record<string, unknown>[] =
     {!item.translated && <p class="notice">{t('not_translated')}</p>}
 
     {video && <div style="margin-block-end:2rem" set:html={videoHtml(video, data.title)} />}
+    {image && video && <figure class="portrait"><Image src={image} alt="" width={480} loading="lazy" /></figure>}
     {image && !video && <figure class="figure"><Image src={image} alt="" width={832} loading="eager" /></figure>}
 
     {is('donate') && (
@@ -151,7 +154,7 @@ const jsonld: Record<string, unknown>[] =
       <p style="margin-block-start:2rem"><a class="btn" href={settings.documentary_buy} rel="noopener">{t('film_buy')}</a></p>
     )}
     {is('podcast') && settings.spotify_show && (
-      <iframe class="embed" style="margin-block-start:2rem;max-width:52rem" height="352" loading="lazy" title={data.title}
+      <iframe class="embed" style="margin-block-start:2rem;max-width:52rem;border:0" height="232" loading="lazy" title={data.title}
         src={`https://open.spotify.com/embed/show/${settings.spotify_show}`} allow="encrypted-media; clipboard-write"></iframe>
     )}
     {is('contact-us') && (

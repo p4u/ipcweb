@@ -3,7 +3,7 @@ import { Image } from 'astro:assets';
 import Base from '../../../layouts/Base.astro';
 import Event from '../../../components/Event.astro';
 import { getEvents, original } from '../../../lib/content';
-import { absolute, defaultLang, href, langPaths, useT } from '../../../lib/i18n';
+import { absolute, defaultLang, formatDate, href, langPaths, useT } from '../../../lib/i18n';
 import { findImage } from '../../../lib/images';
 import { renderMarkdown } from '../../../lib/markdown';
 
@@ -18,8 +18,11 @@ export async function getStaticPaths() {
 }
 const { lang, event } = Astro.props;
 const t = useT(lang);
-const body = await renderMarkdown(event.body, lang);
+const body = await renderMarkdown(event.body, lang, event.file);
 const image = event.data.image ? await findImage(event.data.image, event.file) : null;
+const day = formatDate(event.start, lang, 'America/Los_Angeles');
+// Several meetings share a name, so the date tells them apart in search results.
+const pageTitle = event.data.title.includes(String(event.start.getUTCFullYear())) ? event.data.title : `${event.data.title}, ${day}`;
 const org = { '@id': absolute(defaultLang) + '#organization' };
 const jsonld = [{
   '@type': 'Event', name: event.data.title, description: event.description, url: absolute(lang, event.path),
@@ -30,7 +33,7 @@ const jsonld = [{
   organizer: org, inLanguage: event.translated ? lang : defaultLang,
 }];
 ---
-<Base lang={lang} title={event.data.title} description={event.description} path={event.path} available={event.available}
+<Base lang={lang} title={pageTitle} description={event.description} path={event.path} available={event.available}
   translated={event.translated} jsonld={jsonld}
   crumbs={[{ name: t('events_title'), path: 'events/' }, { name: event.data.title, path: event.path }]}>
   <header class="pagehead">

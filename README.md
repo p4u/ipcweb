@@ -15,8 +15,10 @@ GitHub, the website updates by itself in about three minutes.
 
 Each link opens a form that is already filled in:
 
-1. Change the file name at the top (keep `.md`; for events, recordings and news keep the date first). It becomes the web address.
-2. Replace the example text. Keep the quotes `"` around titles and addresses, and leave `""` where you have nothing to put.
+1. Change the file name at the top: only letters, numbers and hyphens, ending in `.md`. For events, recordings and news
+   keep the date first. The rest of the name becomes the web address, so two files cannot share it.
+2. Replace the example text, including every `PASTE`. Keep the quotes `"` around titles and addresses, and write `""`
+   where you have nothing to put. Only the title and the date are always needed; an event also needs its time.
 3. Press the green **Commit changes** button.
 
 ## Change or delete something
@@ -50,7 +52,7 @@ To add a language, copy `content/i18n/en.yml` to, for example, `content/i18n/fr.
 ## If something goes wrong
 
 The [Actions](../../actions) tab shows a red cross and the website stays as it was. Open the failed run: the last lines
-say which file has the problem, for example `content/events/2027-01-31-x.md needs a "date:" line.` Every change can be undone from the file's **History**.
+say which file has the problem and what to change, for example `content/events/2027-01-31-x.md needs a "date:" line.` Every change can be undone from the file's **History**.
 
 ---
 
@@ -68,7 +70,8 @@ npm run build     # writes dist/
 - `src/content.config.ts` defines the fields of each content type and `src/lib/content.ts` joins translations.
 - `src/lib/redirects.mjs` keeps the addresses of the old WordPress site working.
 - Visual rules are in [docs/design-system.md](docs/design-system.md).
-- `.github/workflows/publish.yml` publishes on every push to `main` and once a day.
+- `.github/workflows/publish.yml` publishes on every push to `main` and once a day. GitHub pauses the
+  daily run of a public repository after 60 days without changes; enable it again in the Actions tab.
 
 ### First publication
 

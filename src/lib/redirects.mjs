@@ -18,7 +18,6 @@ export const redirects = {
   "/shop/": "/donate/",
   "/product/donation/": "/donate/",
   "/product-category/uncategorized/": "/donate/",
-  "/feed/": "/rss.xml",
   "/author/ipconfed/": "/recordings/",
   "/donations/facilitating-elections-for-federal-government-in-israel-palestine/": "/donate/",
   "/donations/support-our-tel-aviv-giant-billboard/": "/donate/",

@@ -16,7 +16,7 @@ const film = await getPage('surviving-peace', lang);
 const { upcoming } = await getEvents(lang);
 const recordings = (await getItems('recordings', lang)).sort(byNewest);
 const [latest, ...rest] = recordings;
-const intro = await renderMarkdown(page.body, lang);
+const intro = await renderMarkdown(page.body, lang, page.file);
 const player = (url: string | null | undefined, title: string) => {
   const video = parseVideo(url);
   return video ? videoHtml(video, title) : '';
@@ -58,7 +58,9 @@ const seats = radii.flatMap((r, i) => Array.from({ length: counts[i] }, (_, k) =
     </header>
     <div>
       {upcoming.length > 0 && (
-        <div class="upcoming"><Event event={upcoming[0]} lang={lang} live /></div>
+        <ul class="upcoming next">
+          {upcoming.map((event) => <li><Event event={event} lang={lang} live /></li>)}
+        </ul>
       )}
       <p class="none lead">{t('no_event_prompt')} <a href="#signup">{t('hero_join')}</a></p>
     </div>

@@ -1,7 +1,8 @@
 # Site-wide settings. Edit the values after the colon and keep the quotes.
 email: "ipconfederation@gmail.com"
-founder_email: "josefavesar@gmail.com"
 address: "15915 Ventura Blvd, Encino, CA 91436, USA"
+# File name in content/people of the person shown first on the About page.
+founder: "josef-avesar"
 
 social:
   facebook: "https://www.facebook.com/IPconfederation"
@@ -23,7 +24,7 @@ signup_honeypot: "b_3a42f05748aeeab129e4216e1_4be1df6d4f"
 contact_form: "https://docs.google.com/forms/d/e/1FAIpQLSfQn1jBKHh3T29_yFJ8d09TnPP5kAXlG9F2KhvhwwZ4sX6FSQ/viewform"
 
 # Playlist shown on the home page under "Who supports the IPC?"
-video_supporters: "https://www.youtube.com/playlist?list=PLiROLFEJ-LBpjTQO8w_TQwixpOhECbLs1"
+video_supporters: "https://www.youtube.com/watch?v=dq-FFZpr77c&list=PLiROLFEJ-LBpjTQO8w_TQwixpOhECbLs1"
 
 # Where the "Surviving Peace" film is sold.
 documentary_buy: "https://ipc.vhx.tv/products/surviving-peace"

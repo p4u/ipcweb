@@ -10,6 +10,7 @@ export default defineConfig({
   base,
   trailingSlash: 'always',
   output: 'static',
+  prerenderConflictBehavior: 'error',
   // Astro does not add the base to redirect targets.
   redirects: Object.fromEntries(
     Object.entries(redirects).map(([from, to]) => [from, to.startsWith('/') ? base.replace(/\/$/, '') + to : to]),

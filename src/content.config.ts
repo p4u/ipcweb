@@ -4,6 +4,7 @@ import path from 'node:path';
 import type { Loader } from 'astro/loaders';
 import { parse } from 'yaml';
 import { z } from 'astro/zod';
+import { parseVideo } from './lib/youtube.mjs';
 
 // Translations (name.ar.md, name.he.md) carry only the text they translate, so
 // everything except the title is optional here. src/lib/content.ts checks that
@@ -20,9 +21,19 @@ const files = (folder: string): Loader => ({
         const raw = fs.readFileSync(path.join(dir, name), 'utf8');
         const front = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?/.exec(raw);
         const id = name.slice(0, -3);
+        if (!/^[\p{L}\p{N}][\p{L}\p{N}._-]*$/u.test(id)) {
+          throw new Error(`content/${folder}/${name}: use only letters, numbers and hyphens in the file name.`);
+        }
+        if (!front) throw new Error(`content/${folder}/${name} must start with a block between two lines of three hyphens (---).`);
         const filePath = `content/${folder}/${name}`;
-        const data = await parseData({ id, data: (front && parse(front[1])) || {}, filePath });
-        store.set({ id, data, body: raw.slice(front?.[0].length ?? 0), filePath, digest: generateDigest(raw) });
+        let fields;
+        try {
+          fields = parse(front[1]) ?? {};
+        } catch (error) {
+          throw new Error(`${filePath}: check the quotes and colons in the lines between the hyphens. ${(error as Error).message}`);
+        }
+        const data = await parseData({ id, data: fields, filePath });
+        store.set({ id, data, body: raw.slice(front[0].length), filePath, digest: generateDigest(raw) });
       }
     };
     await sync();
@@ -30,18 +41,30 @@ const files = (folder: string): Loader => ({
   },
 });
 
-const day = z.coerce.date({ message: 'Write the date as YYYY-MM-DD, for example 2027-01-31' }).optional();
+// Checked by hand because Date turns February 30 into March 2.
+const day = z.string().nullish().transform((v, ctx) => {
+  if (!v) return undefined;
+  const [y, m, d] = (/^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(v.trim()) ?? []).slice(1).map(Number);
+  const date = new Date(Date.UTC(y, m - 1, d));
+  if (date.getUTCDate() === d && date.getUTCMonth() === m - 1) return date;
+  ctx.addIssue({ code: 'custom', message: `"${v}" is not a date. Write it as YYYY-MM-DD, for example 2027-01-31` });
+  return z.NEVER;
+});
 const link = z.preprocess(
   (v) => (v === '' ? null : v),
-  z.url({ message: 'Write the full address, starting with https://' }).nullish(),
+  z.string().regex(/^https?:\/\/[^\s/]+\.[^\s]+$/, 'Write the full address, starting with https://')
+    .refine((v) => !v.includes('PASTE'), 'Replace the example address with the real one').nullish(),
 );
+const video = link.refine((v) => !v || parseVideo(v), 'This is not the address of a YouTube video');
+const title = z.string().transform((v) => v.replace(/\s+/g, ' ').trim())
+  .refine((v) => v !== '', 'Write a title');
 const text = z.string().nullish();
 // File name inside content/images, for example "jane-doe.jpg".
 const image = z.string().nullish();
-const base = { title: z.string(), description: text };
+const base = { title, description: text };
 
 export const collections = {
-  pages: defineCollection({ loader: files('pages'), schema: z.strictObject({ ...base, image, video: link }) }),
+  pages: defineCollection({ loader: files('pages'), schema: z.strictObject({ ...base, image, video }) }),
   events: defineCollection({
     loader: files('events'),
     schema: z.strictObject({
@@ -57,16 +80,16 @@ export const collections = {
   }),
   recordings: defineCollection({
     loader: files('recordings'),
-    schema: z.strictObject({ ...base, date: day, video: link, image }),
+    schema: z.strictObject({ ...base, date: day, video, image }),
   }),
   news: defineCollection({
     loader: files('news'),
-    schema: z.strictObject({ ...base, date: day, source: text, link, video: link, image }),
+    schema: z.strictObject({ ...base, date: day, source: text, link, video, image }),
   }),
   people: defineCollection({
     loader: files('people'),
     schema: z.strictObject({
-      title: z.string(),
+      title,
       role: text,
       photo: image,
       order: z.number().optional(),

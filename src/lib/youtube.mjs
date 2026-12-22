@@ -14,8 +14,8 @@ export function parseVideo(url) {
   if (!id && !list) return null;
   return {
     id,
-    embed: id ? `https://www.youtube-nocookie.com/embed/${id}` : `https://www.youtube-nocookie.com/embed/videoseries?list=${list}`,
-    watch: id ? `https://www.youtube.com/watch?v=${id}` : `https://www.youtube.com/playlist?list=${list}`,
+    embed: id ? `https://www.youtube-nocookie.com/embed/${id}${list ? `?list=${list}` : ''}` : `https://www.youtube-nocookie.com/embed/videoseries?list=${list}`,
+    watch: id ? `https://www.youtube.com/watch?v=${id}${list ? `&list=${list}` : ''}` : `https://www.youtube.com/playlist?list=${list}`,
     thumbnail: id ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : null,
   };
 }

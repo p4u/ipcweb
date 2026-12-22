@@ -32,9 +32,14 @@ document.addEventListener('click', (e) => {
 });
 
 // An event that ended since the last build stops looking upcoming.
-for (const el of $$('[data-end]')) {
-  if (Date.parse(el.dataset.end) < Date.now()) el.classList.add('is-past');
-}
+const expire = () => {
+  for (const el of $$('[data-end]')) {
+    if (Date.parse(el.dataset.end) < Date.now()) el.classList.add('is-past');
+  }
+};
+expire();
+setInterval(expire, 60_000);
+document.addEventListener('visibilitychange', expire);
 
 // The reader's own time zone, next to the four fixed cities.
 for (const el of $$('[data-localtime]')) {

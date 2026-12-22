@@ -1,5 +1,5 @@
 import { getCollection, type CollectionEntry, type CollectionKey } from 'astro:content';
-import { defaultLang, langs } from './i18n';
+import { defaultLang, formatDate, langs, useT } from './i18n';
 import { excerpt } from './markdown';
 import { toInstant } from './time.mjs';
 
@@ -48,22 +48,32 @@ async function load<K extends Kind>(kind: K, lang: string): Promise<Item<K>[]> {
       throw new Error(`content/${kind}/${id}.md is a translation, but ${id.replace(suffix, '')}.md does not exist.`);
     }
   }
+  const slugs = new Map<string, string>();
   return entries.filter((e) => !suffix.test(e.id)).map((entry) => {
     const file = `content/${kind}/${entry.id}.md`;
     for (const field of required[kind]) {
       if (!(entry.data as any)[field]) throw new Error(`${file} needs a "${field}:" line.`);
     }
-    const tr = lang === defaultLang ? undefined : byId.get(`${entry.id}.${lang}`);
+    // A translation with a title but no text counts as not translated yet.
+    const translation = (l: string) => {
+      const found = byId.get(`${entry.id}.${l}`);
+      return found && (found.body?.trim() || !entry.body?.trim()) ? found : undefined;
+    };
+    const tr = lang === defaultLang ? undefined : translation(lang);
     const given = Object.fromEntries(Object.entries(tr?.data ?? {}).filter(([, v]) => v != null));
     const data = { ...entry.data, ...given } as Data<K>;
-    const body = (tr?.body?.trim() || entry.body || '').trim();
+    const body = (tr?.body || entry.body || '').trim();
     const slug = entry.id.replace(/^\d{4}-\d{2}-\d{2}-/, '');
+    if (slugs.has(slug)) throw new Error(`${file} and ${slugs.get(slug)} would have the same web address. Rename one of them.`);
+    slugs.set(slug, file);
+    const date = (data as { date?: Date }).date;
     return {
       kind, slug, lang, data, body, file: tr ? file.replace(/md$/, `${lang}.md`) : file,
       path: toPath(kind, slug),
       translated: lang === defaultLang || Boolean(tr),
-      available: langs.filter((l) => l === defaultLang || byId.has(`${entry.id}.${l}`)),
-      description: ('description' in data && data.description) || excerpt(body),
+      available: langs.filter((l) => l === defaultLang || translation(l)),
+      description: ('description' in data && data.description) || excerpt(body)
+        || [data.title, useT(lang)('site_name'), date && formatDate(date, lang)].filter(Boolean).join(' · '),
     } as Item<K>;
   });
 }
@@ -78,6 +88,7 @@ export function eventTimes(item: Item<'events'>) {
   try {
     const start = toInstant(date, time, zone);
     const end = end_time ? toInstant(date, end_time, zone) : new Date(start.getTime() + 2 * 3600_000);
+    if (end <= start) throw new Error('"end_time:" must be later than "time:".');
     return { start, end };
   } catch (e) {
     throw new Error(`${item.file}: ${(e as Error).message}`);

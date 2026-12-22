@@ -1,16 +1,18 @@
 ---
 import { Image } from 'astro:assets';
 import { getPeople, original } from '../lib/content';
-import { useT } from '../lib/i18n';
+import { settings, useT } from '../lib/i18n';
 import { findImage } from '../lib/images';
 import { renderMarkdown } from '../lib/markdown';
 const { lang } = Astro.props;
 const t = useT(lang);
-const [founder, ...others] = await Promise.all((await getPeople(lang)).map(async (p) => ({
+const people = await Promise.all((await getPeople(lang)).map(async (p) => ({
   ...p,
   photo: p.data.photo ? await findImage(p.data.photo, p.file) : null,
-  bio: (await renderMarkdown(p.body, lang)).html,
+  bio: (await renderMarkdown(p.body, lang, p.file)).html,
 })));
+const founder = people.find((p) => p.slug === settings.founder)!;
+const others = people.filter((p) => p !== founder);
 ---
 <section class="band" aria-labelledby="founder-title">
   <header>

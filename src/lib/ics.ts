@@ -4,7 +4,7 @@ import type { Item } from './content';
 type Event = Item<'events'> & { start: Date; end: Date };
 
 const stamp = (d: Date) => d.toISOString().replace(/[-:]|\.\d{3}/g, '');
-const text = (s: string) => s.replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/([,;])/g, '\\$1');
+const text = (s: string) => s.replace(/\\/g, '\\\\').replace(/\r\n?|\n/g, '\\n').replace(/([,;])/g, '\\$1');
 // Calendar apps expect lines of at most 75 bytes; longer ones continue after a space.
 const fold = (line: string) => {
   const out: string[] = [];
@@ -29,7 +29,7 @@ export function calendar(events: Event[], lang = defaultLang) {
     'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Israeli Palestinian Confederation//ipconfederation.org//EN',
     'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:Israeli Palestinian Confederation',
     ...events.flatMap((e) => [
-      'BEGIN:VEVENT', `UID:${e.slug}@ipconfederation.org`, `DTSTAMP:${stamp(e.start)}`,
+      'BEGIN:VEVENT', `UID:${e.slug}@ipconfederation.org`, `DTSTAMP:${stamp(new Date())}`,
       `DTSTART:${stamp(e.start)}`, `DTEND:${stamp(e.end)}`, `SUMMARY:${text(e.data.title)}`,
       `DESCRIPTION:${text(`${e.description}\n\n${e.data.register ?? ''}`.trim())}`,
       `URL:${absolute(lang, e.path)}`, `LOCATION:${text(e.data.register ?? 'Zoom')}`,
