@@ -1,0 +1,38 @@
+---
+import { EVENT_TIMEZONE, original } from '../lib/content';
+import { formatDate, href, localeOf, useT } from '../lib/i18n';
+import { googleLink } from '../lib/ics';
+const { event, lang, heading = 'h3', link = true, live = false } = Astro.props;
+const t = useT(lang);
+const H = heading;
+const zone = event.data.timezone || EVENT_TIMEZONE;
+const cities = [['Asia/Jerusalem', 'city_jerusalem'], ['Europe/London', 'city_london'], ['America/New_York', 'city_new_york'], ['America/Los_Angeles', 'city_los_angeles']];
+const clock = (tz: string) => new Intl.DateTimeFormat(localeOf(lang), {
+  weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', numberingSystem: 'latn', timeZone: tz,
+}).format(event.start);
+const iso = event.start.toISOString();
+const en = original(event);
+---
+<article class:list={['event', { 'event-live': live, 'is-past': event.end < Date.now() }]} data-end={event.end.toISOString()}>
+  <div>
+    <p class="when">
+      <time datetime={iso}>{formatDate(event.start, lang, zone, { weekday: 'long' })}</time>
+      {event.data.cancelled && <span class="tag">{t('cancelled')}</span>}
+      <span class="tag only-past">{t('event_ended')}</span>
+    </p>
+    {link && <H {...en}><a href={href(lang, event.path)}>{event.data.title}</a></H>}
+    {link && <p class="soft" style="margin-block-start:.5rem" {...en}>{event.description}</p>}
+    {!event.data.cancelled && (
+      <div class="actions only-upcoming noprint">
+        {event.data.register && <a class="btn" href={event.data.register} rel="noopener">{t('register')}</a>}
+        <a class="btn line" href={href(lang, `events/${event.slug}.ics`)}>{t('add_calendar')}</a>
+        <a href={googleLink(event, lang)} rel="noopener nofollow">{t('google_calendar')}</a>
+      </div>
+    )}
+  </div>
+  <dl class="zones">
+    {cities.map(([tz, key]) => (<Fragment><dt>{t(key)}</dt><dd>{clock(tz)}</dd></Fragment>))}
+    <dt data-localrow={iso} hidden>{t('your_time')}</dt>
+    <dd data-localrow={iso} hidden><span data-localtime={iso}></span></dd>
+  </dl>
+</article>

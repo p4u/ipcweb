@@ -105,3 +105,6 @@ export async function getPeople(lang: string) {
     (a, b) => (a.data.order ?? 1e6) - (b.data.order ?? 1e6) || a.data.title.localeCompare(b.data.title),
   );
 }
+
+/** Attributes for text shown in English inside a page of another language. */
+export const original = (item: Item<any>) => (item.translated ? {} : { lang: defaultLang, dir: 'ltr' as const });

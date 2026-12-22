@@ -1,0 +1,57 @@
+---
+import { Image } from 'astro:assets';
+import { getPeople, original } from '../lib/content';
+import { useT } from '../lib/i18n';
+import { findImage } from '../lib/images';
+import { renderMarkdown } from '../lib/markdown';
+const { lang } = Astro.props;
+const t = useT(lang);
+const [founder, ...others] = await Promise.all((await getPeople(lang)).map(async (p) => ({
+  ...p,
+  photo: p.data.photo ? await findImage(p.data.photo, p.file) : null,
+  bio: (await renderMarkdown(p.body, lang)).html,
+})));
+---
+<section class="band" aria-labelledby="founder-title">
+  <header>
+    <h2 id="founder-title" {...original(founder)}>{founder.data.title}</h2>
+    <p {...original(founder)}>{founder.data.role}</p>
+  </header>
+  <div class="founder">
+    {founder.photo && <Image src={founder.photo} alt="" width={480} />}
+    <div class="prose" {...original(founder)} set:html={founder.bio} />
+  </div>
+</section>
+
+<section class="band" aria-labelledby="people-title" data-filter>
+  <header>
+    <h2 id="people-title">{t('people_title')}</h2>
+    <p><span class="mark">*</span> {t('founding_note')}</p>
+  </header>
+  <div>
+    <div class="search" data-needs-js hidden>
+      <label for="q">{t('search_people')}</label>
+      <input id="q" type="search" autocomplete="off" />
+    </div>
+    <p data-empty hidden role="status" style="margin-block-start:1.5rem">{t('no_results')}</p>
+    <ul class="people">
+      {others.map((p) => (
+        <li data-text={p.data.title} id={p.slug}>
+          {p.photo
+            ? <Image src={p.photo} alt="" width={144} height={144} fit="cover" position="top" loading="lazy" />
+            : <span class="nophoto"></span>}
+          <h3 {...original(p)}>
+            {p.data.title}{p.data.founding_committee && <Fragment> <abbr class="mark" title={t('founding_member')}>*</abbr></Fragment>}
+          </h3>
+          {p.data.role && <p class="role" {...original(p)}>{p.data.role}</p>}
+          {p.bio && (
+            <details>
+              <summary>{t('biography')}<span class="sr"> {p.data.title}</span></summary>
+              <div class="prose" {...original(p)} set:html={p.bio} />
+            </details>
+          )}
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>

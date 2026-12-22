@@ -1,0 +1,14 @@
+---
+import { original } from '../lib/content';
+import { formatDate, href } from '../lib/i18n';
+const { items, lang, excerpt = false } = Astro.props;
+---
+<ul class="rows">
+  {items.map((item: any) => (
+    <li data-text={item.data.title} data-item-year={item.data.date.getUTCFullYear()} data-end={item.end > Date.now() ? item.end.toISOString() : undefined}>
+      <time datetime={item.data.date.toISOString().slice(0, 10)}>{formatDate(item.data.date, lang, 'UTC', { month: 'short' })}</time>
+      <a href={href(lang, item.path)} {...original(item)}>{item.data.title}</a>
+      {excerpt && <p {...original(item)}>{item.description}</p>}
+    </li>
+  ))}
+</ul>

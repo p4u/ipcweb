@@ -1,0 +1,179 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import People from '../../components/People.astro';
+import Signup from '../../components/Signup.astro';
+import { byNewest, getItems, getPeople, original, type Item } from '../../lib/content';
+import { absolute, defaultLang, formatDate, href, langPaths, settings, useT } from '../../lib/i18n';
+import { findImage } from '../../lib/images';
+import { plainText, renderMarkdown, slugify, videoHtml } from '../../lib/markdown';
+import { parseVideo } from '../../lib/youtube.mjs';
+
+export async function getStaticPaths() {
+  const out = [];
+  const seen = new Map<string, string>();
+  for (const { params, props } of langPaths()) {
+    for (const kind of ['pages', 'recordings', 'news'] as const) {
+      const items = (await getItems(kind, props.lang)).filter((i) => i.slug !== 'home');
+      const dated = kind === 'pages' ? [] : [...items].sort(byNewest);
+      for (const item of items) {
+        const other = seen.get(`${props.lang}/${item.slug}`);
+        if (other) throw new Error(`${item.file} and ${other} would have the same web address. Rename one of them.`);
+        seen.set(`${props.lang}/${item.slug}`, item.file);
+        const at = dated.indexOf(item);
+        out.push({
+          params: { ...params, slug: item.slug },
+          props: { lang: props.lang, item, newer: dated[at - 1], older: at < 0 ? undefined : dated[at + 1] },
+        });
+      }
+    }
+  }
+  return out;
+}
+
+interface Props { lang: string; item: Item<'pages' | 'recordings' | 'news'>; newer?: Item; older?: Item }
+const { lang, item, newer, older } = Astro.props;
+const t = useT(lang);
+const { kind, slug } = item;
+const data = item.data as Item<'news'>['data'];
+const en = original(item);
+const is = (name: string) => kind === 'pages' && slug === name;
+
+const faq = is('frequently-asked-questions');
+const [lead, ...parts] = faq ? item.body.split(/^## +/m) : [item.body];
+const body = await renderMarkdown(lead, lang);
+const questions = await Promise.all(parts.map(async (part) => {
+  const [question, ...rest] = part.split('\n');
+  const answer = rest.join('\n').trim();
+  return { question: question.trim(), id: slugify(question), text: plainText(answer), html: (await renderMarkdown(answer, lang)).html };
+}));
+const toc = is('constitution') ? body.headings.filter((h) => h.depth === 2 || h.depth === 3) : [];
+
+const video = parseVideo(data.video);
+const image = data.image ? await findImage(data.image, item.file) : null;
+const section = kind === 'recordings' ? { name: t('recordings_title'), path: 'recordings/' }
+  : kind === 'news' ? { name: t('news_title'), path: 'news/' } : null;
+
+const url = absolute(lang, item.path);
+const org = { '@id': absolute(defaultLang) + '#organization' };
+const inLanguage = item.translated ? lang : defaultLang;
+const day = data.date?.toISOString().slice(0, 10);
+const common = { name: data.title, description: item.description, url, inLanguage };
+const founder = is('about-us') ? (await getPeople(lang))[0] : null;
+const jsonld: Record<string, unknown>[] =
+  kind === 'recordings' && video?.id ? [{
+    '@type': 'VideoObject', ...common, thumbnailUrl: video.thumbnail, uploadDate: `${day}T00:00:00Z`,
+    embedUrl: video.embed, contentUrl: video.watch, publisher: org,
+  }]
+  : kind !== 'pages' ? [{
+    '@type': kind === 'news' ? 'NewsArticle' : 'Article', ...common, headline: data.title, datePublished: day,
+    author: org, publisher: org, mainEntityOfPage: url,
+  }]
+  : faq ? [{
+    '@type': 'FAQPage', ...common,
+    mainEntity: questions.map((q) => ({ '@type': 'Question', name: q.question, acceptedAnswer: { '@type': 'Answer', text: q.text } })),
+  }]
+  : is('constitution') ? [{
+    '@type': 'WebPage', ...common,
+    mainEntity: { '@type': 'CreativeWork', name: data.title, genre: 'Constitution', inLanguage, publisher: org, url, hasPart: toc.filter((h) => h.depth === 2).map((h) => ({ '@type': 'CreativeWork', name: h.text, url: `${url}#${h.id}` })) },
+  }]
+  : founder ? [
+    { '@type': 'AboutPage', ...common, about: org },
+    { '@type': 'Person', name: founder.data.title, jobTitle: founder.data.role, description: founder.description, worksFor: org, url },
+  ]
+  : [{ '@type': is('contact-us') ? 'ContactPage' : 'WebPage', ...common }];
+---
+<Base lang={lang} title={data.title} description={item.description} path={item.path} available={item.available}
+  translated={item.translated} type={kind === 'pages' ? 'website' : 'article'} image={video?.thumbnail ?? undefined}
+  noindex={is('simulation-sign-up-thank-you')} jsonld={jsonld}
+  crumbs={[...(section ? [section] : []), { name: data.title, path: item.path }]}>
+  <article>
+    <header class="pagehead">
+      {data.date && (
+        <p class="meta"><time datetime={day}>{formatDate(data.date, lang)}</time>{data.source && <Fragment> · {data.source}</Fragment>}</p>
+      )}
+      <h1 {...en}>{data.title}</h1>
+    </header>
+    {!item.translated && <p class="notice">{t('not_translated')}</p>}
+
+    {video && <div style="margin-block-end:2rem" set:html={videoHtml(video, data.title)} />}
+    {image && !video && <figure class="figure"><Image src={image} alt="" width={832} loading="eager" /></figure>}
+
+    {is('donate') && (
+      <ul class="ways" style="margin-block-end:2.5rem">
+        {settings.donate_link && (
+          <li><h2>{t('donate_card')}</h2><div><a class="btn" href={settings.donate_link} rel="noopener">{t('donate_card_button')}</a></div></li>
+        )}
+        <li><h2>{t('donate_zelle')}</h2><div><p class="value" dir="ltr">{settings.zelle}</p><p class="soft">{t('donate_zelle_text')}</p></div></li>
+        <li><h2>{t('donate_check')}</h2><div><p>{t('donate_check_text')}</p><p class="value" dir="ltr">Israeli Palestinian Confederation<br />{settings.address}</p></div></li>
+        <li><h2>{t('email')}</h2><div><p class="value"><a href={`mailto:${settings.email}`} dir="ltr">{settings.email}</a></p><p class="soft">{t('donate_email_text')}</p></div></li>
+      </ul>
+    )}
+
+    {toc.length > 0 ? (
+      <div class="withtoc">
+        <nav class="toc" aria-labelledby="toc-title">
+          <h2 id="toc-title">{t('contents')}</h2>
+          <ol {...en}>
+            {toc.filter((h) => h.depth === 2).map((h, i, all) => {
+              const from = toc.indexOf(h);
+              const to = all[i + 1] ? toc.indexOf(all[i + 1]) : toc.length;
+              const subs = toc.slice(from + 1, to);
+              return (
+                <li>
+                  <a href={`#${h.id}`} set:html={h.text} />
+                  {subs.length > 0 && <ol>{subs.map((s) => <li><a href={`#${s.id}`} set:html={s.text} /></li>)}</ol>}
+                </li>
+              );
+            })}
+          </ol>
+          <p class="noprint" style="margin-block-start:1rem"><button class="btn line" type="button" onclick="print()">{t('print')}</button></p>
+        </nav>
+        <div class="prose legal" {...en} set:html={body.html} />
+      </div>
+    ) : (
+      <div class="prose" {...en} set:html={body.html} />
+    )}
+
+    {faq && (
+      <div class="faq" {...en}>
+        {questions.map((q) => (
+          <details id={q.id}>
+            <summary><h2>{q.question}</h2></summary>
+            <div class="prose" set:html={q.html} />
+          </details>
+        ))}
+      </div>
+    )}
+
+    {data.link && <p style="margin-block-start:1.5rem"><a class="btn line" href={data.link} rel="noopener">{t('read_original')}</a></p>}
+    {is('surviving-peace') && settings.documentary_buy && (
+      <p style="margin-block-start:2rem"><a class="btn" href={settings.documentary_buy} rel="noopener">{t('film_buy')}</a></p>
+    )}
+    {is('podcast') && settings.spotify_show && (
+      <iframe class="embed" style="margin-block-start:2rem;max-width:52rem" height="352" loading="lazy" title={data.title}
+        src={`https://open.spotify.com/embed/show/${settings.spotify_show}`} allow="encrypted-media; clipboard-write"></iframe>
+    )}
+    {is('contact-us') && (
+      <Fragment>
+        <ul class="ways" style="margin-block:2rem">
+          <li><h2>{t('email')}</h2><p class="value"><a href={`mailto:${settings.email}`} dir="ltr">{settings.email}</a></p></li>
+          <li><h2>{t('postal_address')}</h2><p class="value" dir="ltr">{settings.address}</p></li>
+        </ul>
+        <h2 style="margin-block-end:1rem">{t('contact_form')}</h2>
+        <iframe class="embed" style="max-width:52rem;margin-block-end:var(--gap)" height="900" loading="lazy" title={t('contact_form')}
+          src={`${settings.contact_form}?embedded=true`}></iframe>
+      </Fragment>
+    )}
+  </article>
+
+  {is('about-us') && <People lang={lang} />}
+  {(is('contact-us') || is('simulation-explanation')) && <div style="margin-block-start:var(--gap)"><Signup lang={lang} /></div>}
+
+  {section && (
+    <nav class="pager" aria-label={section.name}>
+      <div>{older && <a href={href(lang, older.path)}><small>{t('older')}</small><span {...original(older)}>{older.data.title}</span></a>}</div>
+      <div class="next">{newer && <a href={href(lang, newer.path)}><small>{t('newer')}</small><span {...original(newer)}>{newer.data.title}</span></a>}</div>
+    </nav>
+  )}
+</Base>

@@ -1,0 +1,22 @@
+---
+import { settings, useT } from '../lib/i18n';
+const { lang, heading = 'h2' } = Astro.props;
+const t = useT(lang);
+const H = heading;
+---
+<section class="signup" id="signup" aria-labelledby="signup-title">
+  <div>
+    <H id="signup-title">{t('signup_title')}</H>
+    <p>{t('signup_text')}</p>
+  </div>
+  <form action={settings.signup_action} method="post" target="_blank" rel="noopener">
+    <div><label for="su-first">{t('first_name')}</label><input id="su-first" type="text" name="FIRSTNAME" autocomplete="given-name" /></div>
+    <div><label for="su-last">{t('last_name')}</label><input id="su-last" type="text" name="LASTNAME" autocomplete="family-name" /></div>
+    <div class="full"><label for="su-email">{t('email')}</label><input id="su-email" type="email" name="EMAIL" required autocomplete="email" dir="ltr" /></div>
+    <div class="trap" aria-hidden="true"><input type="text" name={settings.signup_honeypot} tabindex="-1" value="" autocomplete="off" /></div>
+    <div class="full actions">
+      <button class="btn" type="submit" name="subscribe">{t('signup_button')}</button>
+      <span class="small soft">{t('signup_note')}</span>
+    </div>
+  </form>
+</section>

@@ -1,0 +1,18 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Rows from '../../../components/Rows.astro';
+import { byNewest, getItems } from '../../../lib/content';
+import { langPaths, useT } from '../../../lib/i18n';
+
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props;
+const t = useT(lang);
+const items = (await getItems('news', lang)).sort(byNewest);
+---
+<Base lang={lang} title={t('news_title')} description={t('news_description')} path="news/" crumbs={[{ name: t('news_title'), path: 'news/' }]}>
+  <header class="pagehead">
+    <h1>{t('news_title')}</h1>
+    <p>{t('news_description')}</p>
+  </header>
+  <Rows items={items} lang={lang} excerpt />
+</Base>

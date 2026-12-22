@@ -1,0 +1,177 @@
+---
+import { getImage } from 'astro:assets';
+import '../styles/global.css';
+import logo from '../assets/logo.png';
+import latin400 from '@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2?url';
+import latin600 from '@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-600-normal.woff2?url';
+import arabic400 from '@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-400-normal.woff2?url';
+import arabic600 from '@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-600-normal.woff2?url';
+import hebrew400 from '@fontsource/ibm-plex-sans-hebrew/files/ibm-plex-sans-hebrew-hebrew-400-normal.woff2?url';
+import hebrew600 from '@fontsource/ibm-plex-sans-hebrew/files/ibm-plex-sans-hebrew-hebrew-600-normal.woff2?url';
+import { absolute, asset, defaultLang, dirOf, href, langs, localeOf, nameOf, settings, useT } from '../lib/i18n';
+import { getPeople } from '../lib/content';
+
+interface Props {
+  lang: string;
+  title: string;
+  description: string;
+  /** Address without language prefix, for example "events/". */
+  path: string;
+  available?: string[];
+  translated?: boolean;
+  image?: string;
+  type?: 'website' | 'article';
+  noindex?: boolean;
+  crumbs?: { name: string; path: string }[];
+  jsonld?: Record<string, unknown>[];
+}
+const {
+  lang, title, description, path, available = langs, translated = true, image, type = 'website',
+  noindex = false, crumbs = [], jsonld = [],
+} = Astro.props;
+const t = useT(lang);
+const isHome = path === '';
+const fullTitle = isHome ? `${title} (IPC)` : `${title} | ${t('site_name')}`;
+const canonical = absolute(translated ? lang : defaultLang, path);
+const card = image ?? new URL(asset('og.png'), Astro.site).href;
+const mark = await getImage({ src: logo, width: 208, format: 'webp' });
+
+// The name of a language is written in its own script, which tells which font to preload.
+const name = nameOf(lang);
+const preload = /\p{Script=Arabic}/u.test(name) ? [arabic400, arabic600]
+  : /\p{Script=Hebrew}/u.test(name) ? [hebrew400, hebrew600] : [latin400, latin600];
+
+const nav = [
+  ['events/', 'nav_events'], ['recordings/', 'nav_recordings'], ['constitution/', 'nav_constitution'],
+  ['frequently-asked-questions/', 'nav_faq'], ['about-us/', 'nav_about'], ['contact-us/', 'nav_contact'],
+];
+const more = [
+  ['mission/', 'nav_mission'], ['simulation-explanation/', 'nav_simulations'], ['news/', 'nav_news'],
+  ['podcast/', 'nav_podcast'], ['surviving-peace/', 'nav_film'], ['volunteers/', 'nav_volunteers'],
+  ['essay-competition/', 'nav_essay'], ['fiscal-years/', 'nav_fiscal'],
+];
+const current = (to: string) => (path === to || (to !== '' && path.startsWith(to)) ? 'page' : undefined);
+
+const founder = (await getPeople(defaultLang))[0];
+const org = absolute(defaultLang) + '#organization';
+const trail = [{ name: t('nav_home'), path: '' }, ...crumbs];
+const graph = [
+  {
+    '@type': 'NGO', '@id': org, name: 'Israeli Palestinian Confederation', alternateName: 'IPC',
+    url: absolute(defaultLang), logo: new URL(asset('icon-512.png'), Astro.site).href, email: settings.email,
+    nonprofitStatus: 'Nonprofit501c3', address: settings.address, sameAs: Object.values(settings.social),
+    founder: { '@type': 'Person', name: founder.data.title, url: absolute(defaultLang, 'about-us/') },
+  },
+  {
+    '@type': 'WebSite', '@id': absolute(defaultLang) + '#website', url: absolute(defaultLang),
+    name: 'Israeli Palestinian Confederation', publisher: { '@id': org }, inLanguage: langs.map(localeOf),
+  },
+  ...(crumbs.length ? [{
+    '@type': 'BreadcrumbList',
+    itemListElement: trail.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: absolute(lang, c.path) })),
+  }] : []),
+  ...jsonld,
+];
+---
+<!doctype html>
+<html lang={lang} dir={dirOf(lang)} data-locale={localeOf(lang)}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="canonical" href={canonical} />
+    {!noindex && available.map((l) => <link rel="alternate" hreflang={l} href={absolute(l, path)} />)}
+    {!noindex && <link rel="alternate" hreflang="x-default" href={absolute(defaultLang, path)} />}
+    <meta property="og:site_name" content={t('site_name')} />
+    <meta property="og:type" content={type} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={card} />
+    <meta property="og:locale" content={localeOf(lang).replace('-', '_')} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@ipconfederation" />
+    <link rel="icon" href={asset('favicon.ico')} sizes="32x32" />
+    <link rel="icon" href={asset('favicon-192.png')} type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href={asset('apple-touch-icon.png')} />
+    <link rel="alternate" type="application/rss+xml" title={t('site_name')} href={asset('rss.xml')} />
+    {preload.map((font) => <link rel="preload" as="font" type="font/woff2" href={font} crossorigin />)}
+    <script is:inline>document.documentElement.classList.add('js');</script>
+    <script type="application/ld+json" set:html={JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c')} />
+  </head>
+  <body>
+    <a class="skip" href="#main">{t('skip')}</a>
+    <nav class="langbar" aria-label={t('languages')}>
+      <ul class="wrap">
+        {langs.map((l) => (
+          <li><a href={href(l, path)} lang={l} hreflang={l} aria-current={l === lang ? 'true' : undefined}>{nameOf(l)}</a></li>
+        ))}
+      </ul>
+    </nav>
+    <header class="masthead">
+      <div class="wrap">
+        <a class="brand" href={href(lang)} aria-current={isHome ? 'page' : undefined}>
+          <img src={mark.src} width="104" height={Math.round((104 * logo.height) / logo.width)} alt="" />
+          <span>{t('site_name')}</span>
+        </a>
+        <button class="menu-btn btn line" type="button" aria-expanded="false" aria-controls="nav">{t('menu')}</button>
+        <nav class="nav" id="nav" aria-label={t('main_menu')}>
+          <ul>
+            {nav.map(([to, key]) => <li><a href={href(lang, to)} aria-current={current(to)}>{t(key)}</a></li>)}
+            <li><a class="btn" href={href(lang, 'donate/')} aria-current={current('donate/')}>{t('nav_donate')}</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+    <main id="main" class="wrap">
+      {crumbs.length > 0 && (
+        <nav class="crumbs" aria-label={t('breadcrumb')}>
+          <ol>
+            {trail.slice(0, -1).map((c) => <li><a href={href(lang, c.path)}>{c.name}</a></li>)}
+          </ol>
+        </nav>
+      )}
+      <slot />
+    </main>
+    <footer class="foot dark">
+      <div class="wrap">
+        <div>
+          <section>
+            <h2>{t('site_name')}</h2>
+            <address>
+              <span dir="ltr">{settings.address}</span><br />
+              <a href={`mailto:${settings.email}`}>{settings.email}</a>
+            </address>
+            <p class="small" style="margin-block-start:.75rem;color:#c3c5cb">{t('footer_status')}</p>
+          </section>
+          <nav aria-label={t('footer_menu')}>
+            <h2>{t('footer_explore')}</h2>
+            <ul>
+              {[...nav, ['donate/', 'nav_donate']].map(([to, key]) => <li><a href={href(lang, to)}>{t(key)}</a></li>)}
+            </ul>
+          </nav>
+          <nav aria-label={t('footer_more')}>
+            <h2>{t('footer_more')}</h2>
+            <ul>
+              {more.map(([to, key]) => <li><a href={href(lang, to)}>{t(key)}</a></li>)}
+            </ul>
+          </nav>
+          <section>
+            <h2>{t('footer_follow')}</h2>
+            <ul>
+              {Object.entries(settings.social as Record<string, string>).map(([key, url]) => (
+                <li><a href={url} rel="noopener me" lang="en">{key === 'youtube' ? 'YouTube' : key[0].toUpperCase() + key.slice(1)}</a></li>
+              ))}
+              <li><a href={asset('rss.xml')}>RSS</a></li>
+              <li><a href={asset('calendar.ics')}>{t('calendar_feed')}</a></li>
+            </ul>
+          </section>
+        </div>
+        <p class="legal-line">© {new Date().getFullYear()} Israeli Palestinian Confederation</p>
+      </div>
+    </footer>
+    <script>import '../scripts/site.js';</script>
+  </body>
+</html>

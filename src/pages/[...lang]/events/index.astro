@@ -1,0 +1,52 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Event from '../../../components/Event.astro';
+import Rows from '../../../components/Rows.astro';
+import Signup from '../../../components/Signup.astro';
+import { getEvents } from '../../../lib/content';
+import { asset, langPaths, useT } from '../../../lib/i18n';
+
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props;
+const t = useT(lang);
+const { all, upcoming } = await getEvents(lang);
+const archive = [...all].sort((a, b) => +b.start - +a.start);
+const years = [...new Set(archive.map((e) => e.data.date!.getUTCFullYear()))];
+---
+<Base lang={lang} title={t('events_title')} description={t('events_description')} path="events/" crumbs={[{ name: t('events_title'), path: 'events/' }]}>
+  <header class="pagehead">
+    <h1>{t('events_title')}</h1>
+    <p>{t('events_intro')}</p>
+  </header>
+
+  <section class="band" aria-labelledby="up-title">
+    <header>
+      <h2 id="up-title">{t('upcoming')}</h2>
+      <a class="more" href={asset('calendar.ics')}>{t('calendar_feed')}</a>
+    </header>
+    <div>
+      {upcoming.length > 0 && (
+        <ul class="upcoming">
+          {upcoming.map((event) => <li><Event event={event} lang={lang} live /></li>)}
+        </ul>
+      )}
+      <p class="none lead">{t('no_event_prompt')} <a href="#signup">{t('hero_join')}</a></p>
+    </div>
+  </section>
+
+  <Signup lang={lang} />
+
+  {archive.length > 0 && (
+    <section class="band" style="margin-block-start:var(--gap)" aria-labelledby="past-title">
+      <header><h2 id="past-title">{t('past_events')}</h2></header>
+      <div>
+        {years.map((year) => (
+          <section class="yeargroup">
+            <h3 class="yearhead num">{year}</h3>
+            <Rows items={archive.filter((e) => e.data.date!.getUTCFullYear() === year)} lang={lang} />
+          </section>
+        ))}
+      </div>
+    </section>
+  )}
+</Base>

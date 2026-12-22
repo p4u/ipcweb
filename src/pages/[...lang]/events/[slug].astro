@@ -1,0 +1,47 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../../layouts/Base.astro';
+import Event from '../../../components/Event.astro';
+import { getEvents, original } from '../../../lib/content';
+import { absolute, defaultLang, href, langPaths, useT } from '../../../lib/i18n';
+import { findImage } from '../../../lib/images';
+import { renderMarkdown } from '../../../lib/markdown';
+
+export async function getStaticPaths() {
+  const out = [];
+  for (const { params, props } of langPaths()) {
+    for (const event of (await getEvents(props.lang)).all) {
+      out.push({ params: { ...params, slug: event.slug }, props: { lang: props.lang, event } });
+    }
+  }
+  return out;
+}
+const { lang, event } = Astro.props;
+const t = useT(lang);
+const body = await renderMarkdown(event.body, lang);
+const image = event.data.image ? await findImage(event.data.image, event.file) : null;
+const org = { '@id': absolute(defaultLang) + '#organization' };
+const jsonld = [{
+  '@type': 'Event', name: event.data.title, description: event.description, url: absolute(lang, event.path),
+  startDate: event.start.toISOString(), endDate: event.end.toISOString(),
+  eventAttendanceMode: 'https://schema.org/OnlineEventAttendanceMode',
+  eventStatus: `https://schema.org/${event.data.cancelled ? 'EventCancelled' : 'EventScheduled'}`,
+  location: { '@type': 'VirtualLocation', url: event.data.register ?? absolute(lang, event.path) },
+  organizer: org, inLanguage: event.translated ? lang : defaultLang,
+}];
+---
+<Base lang={lang} title={event.data.title} description={event.description} path={event.path} available={event.available}
+  translated={event.translated} jsonld={jsonld}
+  crumbs={[{ name: t('events_title'), path: 'events/' }, { name: event.data.title, path: event.path }]}>
+  <header class="pagehead">
+    <h1 {...original(event)}>{event.data.title}</h1>
+  </header>
+  {!event.translated && <p class="notice">{t('not_translated')}</p>}
+  <div class="band">
+    <header><h2>{t('when')}</h2></header>
+    <Event event={event} lang={lang} heading="p" link={false} />
+  </div>
+  {image && <figure class="figure"><Image src={image} alt="" width={832} /></figure>}
+  <div class="prose" {...original(event)} set:html={body.html} />
+  <p style="margin-block-start:2.5rem"><a href={href(lang, 'events/')}>{t('all_events')}</a></p>
+</Base>

@@ -1,0 +1,155 @@
+---
+import Base from '../../layouts/Base.astro';
+import Event from '../../components/Event.astro';
+import Rows from '../../components/Rows.astro';
+import Signup from '../../components/Signup.astro';
+import { byNewest, getEvents, getItems, getPage, original } from '../../lib/content';
+import { formatDate, href, langPaths, settings, useT } from '../../lib/i18n';
+import { renderMarkdown, videoHtml } from '../../lib/markdown';
+import { parseVideo } from '../../lib/youtube.mjs';
+
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props;
+const t = useT(lang);
+const page = await getPage('home', lang);
+const film = await getPage('surviving-peace', lang);
+const { upcoming } = await getEvents(lang);
+const recordings = (await getItems('recordings', lang)).sort(byNewest);
+const [latest, ...rest] = recordings;
+const intro = await renderMarkdown(page.body, lang);
+const player = (url: string | null | undefined, title: string) => {
+  const video = parseVideo(url);
+  return video ? videoHtml(video, title) : '';
+};
+
+// 300 seats on eight arcs, more seats on the longer outer rows.
+const radii = Array.from({ length: 8 }, (_, i) => 78 + i * 17.5);
+const share = 300 / radii.reduce((a, b) => a + b, 0);
+const counts = radii.map((r) => Math.round(r * share));
+counts[7] += 300 - counts.reduce((a, b) => a + b, 0);
+const seats = radii.flatMap((r, i) => Array.from({ length: counts[i] }, (_, k) => {
+  const a = Math.PI * (k / (counts[i] - 1));
+  return [(-r * Math.cos(a)).toFixed(1), (-r * Math.sin(a)).toFixed(1)];
+}));
+---
+<Base lang={lang} title={page.data.title} description={page.description} path="" available={page.available} translated={page.translated}>
+  <section class="hero">
+    <div>
+      <h1>{t('site_name')}</h1>
+      {!page.translated && <p class="notice" style="margin-block-start:1rem">{t('not_translated')}</p>}
+      <div class="lead prose" {...original(page)} set:html={intro.html} />
+      <div class="actions">
+        <a class="btn" href="#signup">{t('hero_join')}</a>
+        <a class="btn line" href={href(lang, 'constitution/')}>{t('hero_constitution')}</a>
+      </div>
+    </div>
+    <figure>
+      <svg class="chamber" viewBox="-208 -208 416 216" role="img" aria-label={t('chamber_alt')}>
+        {seats.map(([x, y]) => <circle cx={x} cy={y} r="4.4" />)}
+      </svg>
+      <figcaption>{t('chamber_caption')}</figcaption>
+    </figure>
+  </section>
+
+  <section class="band" aria-labelledby="next-title">
+    <header>
+      <h2 id="next-title">{t('next_event')}</h2>
+      <a class="more" href={href(lang, 'events/')}>{t('all_events')}</a>
+    </header>
+    <div>
+      {upcoming.length > 0 && (
+        <div class="upcoming"><Event event={upcoming[0]} lang={lang} live /></div>
+      )}
+      <p class="none lead">{t('no_event_prompt')} <a href="#signup">{t('hero_join')}</a></p>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="how-title">
+    <header>
+      <h2 id="how-title">{t('how_title')}</h2>
+      <p>{t('how_text')}</p>
+      <a class="more" href={href(lang, 'simulation-explanation/')}>{t('how_more')}</a>
+    </header>
+    <ul class="facts">
+      <li><strong>300</strong>{t('fact_parliament')}</li>
+      <li><strong dir="ltr">55% <small>+</small> 55%</strong>{t('fact_majority')}</li>
+      <li><strong>2</strong>{t('fact_veto')}</li>
+    </ul>
+  </section>
+
+  <section class="band" aria-labelledby="watch-title">
+    <header>
+      <h2 id="watch-title">{t('watch_title')}</h2>
+      <p>{t('watch_text')}</p>
+    </header>
+    <div class="cols">
+      <div>
+        <h3 style="margin-block-end:.75rem">{t('video_what')}</h3>
+        <Fragment set:html={player(page.data.video, t('video_what'))} />
+      </div>
+      <div>
+        <h3 style="margin-block-end:.75rem">{t('video_supporters')}</h3>
+        <Fragment set:html={player(settings.video_supporters, t('video_supporters'))} />
+      </div>
+    </div>
+  </section>
+
+  {latest && (
+    <section class="band" aria-labelledby="progress-title">
+      <header>
+        <h2 id="progress-title">{t('progress_title')}</h2>
+        <p>{t('progress_text')}</p>
+        <a class="more" href={href(lang, 'recordings/')}>{t('all_recordings', { count: recordings.length })}</a>
+      </header>
+      <div>
+        <article class="featured">
+          <Fragment set:html={player(latest.data.video, latest.data.title)} />
+          <div>
+            <time class="soft small num" datetime={latest.data.date.toISOString().slice(0, 10)}>{formatDate(latest.data.date, lang)}</time>
+            <h3 {...original(latest)}><a href={href(lang, latest.path)}>{latest.data.title}</a></h3>
+            <p class="soft" {...original(latest)}>{latest.description}</p>
+          </div>
+        </article>
+        <Rows items={rest.slice(0, 5)} lang={lang} />
+      </div>
+    </section>
+  )}
+
+  <section class="band" aria-labelledby="film-title">
+    <header>
+      <h2 id="film-title" {...original(film)}>{film.data.title}</h2>
+      <p>{t('film_kicker')}</p>
+    </header>
+    <div class="featured">
+      <Fragment set:html={player(film.data.video, film.data.title)} />
+      <div>
+        <p {...original(film)}>{film.description}</p>
+        <div class="actions" style="margin-block-start:1rem">
+          <a class="btn line" href={href(lang, 'surviving-peace/')}>{t('film_about')}</a>
+          {settings.documentary_buy && <a href={settings.documentary_buy} rel="noopener">{t('film_buy')}</a>}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="read-title">
+    <header>
+      <h2 id="read-title">{t('read_title')}</h2>
+    </header>
+    <ul class="doors">
+      <li><a href={href(lang, 'constitution/')}><b class="more">{t('nav_constitution')}</b>{t('door_constitution')}</a></li>
+      <li><a href={href(lang, 'frequently-asked-questions/')}><b class="more">{t('nav_faq')}</b>{t('door_faq')}</a></li>
+      <li><a href={href(lang, 'mission/')}><b class="more">{t('nav_mission')}</b>{t('door_mission')}</a></li>
+    </ul>
+  </section>
+
+  <Signup lang={lang} />
+
+  <section class="callout dark" style="margin-block-start:var(--gap)" aria-labelledby="donate-title">
+    <div>
+      <h2 id="donate-title">{t('donate_title')}</h2>
+      <p>{t('donate_text')}</p>
+    </div>
+    <a class="btn" href={href(lang, 'donate/')}>{t('nav_donate')}</a>
+  </section>
+</Base>

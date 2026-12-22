@@ -1,0 +1,42 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Rows from '../../../components/Rows.astro';
+import { byNewest, getItems } from '../../../lib/content';
+import { langPaths, useT } from '../../../lib/i18n';
+
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props;
+const t = useT(lang);
+const items = (await getItems('recordings', lang)).sort(byNewest);
+const years = [...new Set(items.map((i) => i.data.date!.getUTCFullYear()))];
+---
+<Base lang={lang} title={t('recordings_title')} description={t('recordings_description')} path="recordings/"
+  crumbs={[{ name: t('recordings_title'), path: 'recordings/' }]}>
+  <header class="pagehead">
+    <h1>{t('recordings_title')}</h1>
+    <p>{t('recordings_intro', { count: items.length })}</p>
+  </header>
+  <div data-filter>
+    <div class="filters">
+      <div class="search" data-needs-js hidden>
+        <label for="q">{t('search_recordings')}</label>
+        <input id="q" type="search" autocomplete="off" />
+      </div>
+      <nav aria-label={t('years')}>
+        <ul class="chips">
+          <li data-needs-js hidden><a href="#list" data-year="">{t('all_years')}</a></li>
+          {years.map((y) => <li><a href={`#y${y}`} data-year={y}>{y}</a></li>)}
+        </ul>
+      </nav>
+    </div>
+    <p data-empty hidden role="status" style="margin-block-start:1.5rem">{t('no_results')}</p>
+    <div id="list">
+      {years.map((y) => (
+        <section data-group>
+          <h2 class="yearhead num" id={`y${y}`}>{y}</h2>
+          <Rows items={items.filter((i) => i.data.date!.getUTCFullYear() === y)} lang={lang} />
+        </section>
+      ))}
+    </div>
+  </div>
+</Base>

@@ -42,7 +42,12 @@ export const absolute = (lang: string, to = ''): string =>
 export const asset = (to: string): string => `${base}/${to.replace(/^\//, '')}`;
 
 export function formatDate(date: Date, lang: string, timeZone = 'UTC', opts: Intl.DateTimeFormatOptions = {}) {
+  // Western digits everywhere: the Arabic content files are written with them.
   return new Intl.DateTimeFormat(localeOf(lang), {
-    year: 'numeric', month: 'long', day: 'numeric', timeZone, ...opts,
+    year: 'numeric', month: 'long', day: 'numeric', numberingSystem: 'latn', timeZone, ...opts,
   }).format(date);
 }
+
+/** getStaticPaths entries for a route under [...lang]: English has no prefix. */
+export const langPaths = () =>
+  langs.map((lang) => ({ params: { lang: lang === defaultLang ? undefined : lang }, props: { lang } }));
