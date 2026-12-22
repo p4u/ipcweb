@@ -13,7 +13,10 @@ const files = (folder: string) =>
   });
 
 const day = z.coerce.date({ message: 'Write the date as YYYY-MM-DD, for example 2027-01-31' }).optional();
-const link = z.url({ message: 'Write the full address, starting with https://' }).nullish();
+const link = z.preprocess(
+  (v) => (v === '' ? null : v),
+  z.url({ message: 'Write the full address, starting with https://' }).nullish(),
+);
 const text = z.string().nullish();
 // File name inside content/images, for example "jane-doe.jpg".
 const image = z.string().nullish();

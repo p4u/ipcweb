@@ -1,0 +1,52 @@
+name: Publish website
+
+on:
+  push:
+    branches: [main]
+  # Daily rebuild, so past events move to the archive.
+  schedule:
+    - cron: '15 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/configure-pages@v6
+        id: pages
+      - run: npm ci
+      - run: npm test
+      - uses: actions/cache@v6
+        with:
+          path: node_modules/.astro
+          key: images-${{ hashFiles('content/images/**') }}
+          restore-keys: images-
+      - run: npm run build
+        env:
+          SITE_BASE: ${{ steps.pages.outputs.base_path }}
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+      - uses: actions/deploy-pages@v5
+        id: deployment
+      - name: Tell search engines
+        if: steps.pages.outputs.host == 'ipconfederation.org'
+        continue-on-error: true
+        run: node scripts/indexnow.mjs

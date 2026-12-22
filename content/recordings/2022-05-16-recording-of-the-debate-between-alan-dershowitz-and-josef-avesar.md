@@ -10,3 +10,5 @@ Please listen to the debate between Professor Alan Dershowitz and Josef Avesar :
 Recording link below.
 
 This debate was held on May 15, 2022.
+
+[Original Zoom recording](https://us02web.zoom.us/rec/share/3t0hrLIHeEs4Vn7vQqOWwPLv-LjsZNlXcPH3n_xj2pQnkFNQJq_YYo2P3JKwDkDJ.kpIhsT7fM85TTvSm)
