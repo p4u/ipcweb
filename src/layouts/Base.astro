@@ -8,7 +8,7 @@ import arabic400 from '@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arab
 import arabic600 from '@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-600-normal.woff2?url';
 import hebrew400 from '@fontsource/ibm-plex-sans-hebrew/files/ibm-plex-sans-hebrew-hebrew-400-normal.woff2?url';
 import hebrew600 from '@fontsource/ibm-plex-sans-hebrew/files/ibm-plex-sans-hebrew-hebrew-600-normal.woff2?url';
-import { absolute, asset, defaultLang, dirOf, href, langs, localeOf, nameOf, settings, useT } from '../lib/i18n';
+import { absolute, asset, dateLocaleOf, defaultLang, dirOf, href, langs, localeOf, nameOf, settings, useT } from '../lib/i18n';
 import { getPeople } from '../lib/content';
 
 interface Props {
@@ -76,7 +76,7 @@ const graph = [
 ];
 ---
 <!doctype html>
-<html lang={lang} dir={dirOf(lang)} data-locale={localeOf(lang)}>
+<html lang={lang} dir={dirOf(lang)} data-locale={dateLocaleOf(lang)}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />

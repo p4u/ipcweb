@@ -33,6 +33,8 @@ const strings = Object.fromEntries(langs.map((l) => [l, read(`i18n/${l}.yml`)]))
 export const dirOf = (lang: string): 'ltr' | 'rtl' => strings[lang].direction ?? 'ltr';
 export const nameOf = (lang: string): string => strings[lang].language_name;
 export const localeOf = (lang: string): string => strings[lang].locale;
+// Palestinian writers use two sets of month names; date_locale picks the one the content files use.
+export const dateLocaleOf = (lang: string): string => strings[lang].date_locale ?? localeOf(lang);
 
 /** Interface text. A string missing from a translation falls back to English. */
 export function useT(lang: string) {
@@ -57,7 +59,7 @@ export const asset = (to: string): string => `${base}/${to.replace(/^\//, '')}`;
 
 export function formatDate(date: Date, lang: string, timeZone = 'UTC', opts: Intl.DateTimeFormatOptions = {}) {
   // Western digits everywhere: the Arabic content files are written with them.
-  return new Intl.DateTimeFormat(localeOf(lang), {
+  return new Intl.DateTimeFormat(dateLocaleOf(lang), {
     year: 'numeric', month: 'long', day: 'numeric', numberingSystem: 'latn', timeZone, ...opts,
   }).format(date);
 }

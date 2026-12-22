@@ -2,4 +2,4 @@
 title: "סוזן מולנר"
 ---
 
-ביירות ומעבר לה
+Beirut and Beyond

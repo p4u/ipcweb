@@ -2,10 +2,10 @@
 title: "تسجيل المناظرة بين آلان ديرشوفيتز وجوزيف أفيسار"
 ---
 
-يرجى الاستماع إلى المناظرة بين البروفيسور آلان ديرشوفيتز وجوزيف أفيسار: هل إسرائيل دولة ديمقراطية؟.
+ندعوكم إلى الاستماع إلى المناظرة بين البروفيسور آلان ديرشوفيتز وجوزيف أفيسار بعنوان «هل إسرائيل دولة ديمقراطية؟».
 
 رابط التسجيل أدناه.
 
 عُقدت هذه المناظرة في 15 مايو 2022.
 
-[التسجيل الأصلي على زووم](https://us02web.zoom.us/rec/share/3t0hrLIHeEs4Vn7vQqOWwPLv-LjsZNlXcPH3n_xj2pQnkFNQJq_YYo2P3JKwDkDJ.kpIhsT7fM85TTvSm)
+[التسجيل الأصلي على Zoom](https://us02web.zoom.us/rec/share/3t0hrLIHeEs4Vn7vQqOWwPLv-LjsZNlXcPH3n_xj2pQnkFNQJq_YYo2P3JKwDkDJ.kpIhsT7fM85TTvSm)

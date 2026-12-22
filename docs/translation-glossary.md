@@ -25,10 +25,12 @@ plain, neutral. Translate meaning, not word order. Do not soften, strengthen or 
 | Holocaust | المحرقة (الهولوكوست) | השואה |
 | occupation / settlements | الاحتلال / المستوطنات | הכיבוש / ההתנחלויות |
 | settlers | المستوطنون | מתנחלים |
+| settler colonialism / settler-supremacist | الاستعمار الاستيطاني / تفوّق المستوطنين | קולוניאליזם התיישבותי / עליונות של מתיישבים (not מתנחלים) |
 | Hamas / PLO / Palestinian Authority | حماس / منظمة التحرير الفلسطينية / السلطة الفلسطينية | חמאס / אש"ף / הרשות הפלסטינית |
 | October 7 | السابع من أكتوبر | 7 באוקטובר |
 | Zionism / anti-Zionist | الصهيونية / مناهض للصهيونية | ציונות / אנטי־ציוני |
 | peace activist | ناشط سلام | פעיל שלום |
+| simulation (one meeting) | جلسة محاكاة | סימולציה |
 | Josef Avesar | جوزيف أفيسار | יוסף אבסר |
 | Surviving Peace (film) | النجاة من السلام | לשרוד את השלום |
 

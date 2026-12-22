@@ -1,13 +1,13 @@
 ---
 import { EVENT_TIMEZONE, original } from '../lib/content';
-import { formatDate, href, localeOf, useT } from '../lib/i18n';
+import { dateLocaleOf, formatDate, href, useT } from '../lib/i18n';
 import { googleLink } from '../lib/ics';
 const { event, lang, heading = 'h3', link = true, live = false } = Astro.props;
 const t = useT(lang);
 const H = heading;
 const zone = event.data.timezone || EVENT_TIMEZONE;
 const cities = [['Asia/Jerusalem', 'city_jerusalem'], ['Europe/London', 'city_london'], ['America/New_York', 'city_new_york'], ['America/Los_Angeles', 'city_los_angeles']];
-const clock = (tz: string) => new Intl.DateTimeFormat(localeOf(lang), {
+const clock = (tz: string) => new Intl.DateTimeFormat(dateLocaleOf(lang), {
   weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', numberingSystem: 'latn', timeZone: tz,
 }).format(event.start);
 const iso = event.start.toISOString();

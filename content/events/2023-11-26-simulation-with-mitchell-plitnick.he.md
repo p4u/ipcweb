@@ -2,4 +2,4 @@
 title: "סימולציה עם מיטשל פליטניק"
 ---
 
-נשיא ReThinking Foreign Policy ומחבר־שותף של *Except for Palestine*
+נשיא ReThinking Foreign Policy ואחד ממחברי הספר *Except for Palestine*

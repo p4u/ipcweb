@@ -2,4 +2,4 @@
 title: "سوزان مولنر"
 ---
 
-بيروت وما بعدها
+«Beirut and Beyond»

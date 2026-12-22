@@ -1,3 +1,3 @@
 ---
-title: "סימולציה עם חוסיין איביש, חוקר בכיר במכון Arab Gulf States Institute בוושינגטון"
+title: "סימולציה עם חוסיין איביש, חוקר בכיר בסגל המכון Arab Gulf States Institute in Washington"
 ---
