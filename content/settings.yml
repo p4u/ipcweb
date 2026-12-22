@@ -1,0 +1,32 @@
+# Site-wide settings. Edit the values after the colon and keep the quotes.
+email: "ipconfederation@gmail.com"
+founder_email: "josefavesar@gmail.com"
+address: "15915 Ventura Blvd, Encino, CA 91436, USA"
+
+social:
+  facebook: "https://www.facebook.com/IPconfederation"
+  twitter: "https://twitter.com/ipconfederation"
+  instagram: "https://www.instagram.com/avesar.josef/"
+  youtube: "https://www.youtube.com/user/josef1234ful"
+  spotify: "https://podcasters.spotify.com/pod/show/josef-avesar0"
+
+# Card donations. Paste a payment link (Stripe Payment Link, PayPal, Donorbox...).
+# While it is empty, the Donate page shows the Zelle, check and email options only.
+donate_link: ""
+zelle: "donations@ipconfederation.org"
+
+# Mailchimp list that sends the Zoom invitations.
+signup_action: "https://ipconfederation.us20.list-manage.com/subscribe/post?u=3a42f05748aeeab129e4216e1&id=4be1df6d4f"
+signup_honeypot: "b_3a42f05748aeeab129e4216e1_4be1df6d4f"
+
+# Google Form shown on the Contact page.
+contact_form: "https://docs.google.com/forms/d/e/1FAIpQLSfQn1jBKHh3T29_yFJ8d09TnPP5kAXlG9F2KhvhwwZ4sX6FSQ/viewform"
+
+# Playlist shown on the home page under "Who supports the IPC?"
+video_supporters: "https://www.youtube.com/playlist?list=PLiROLFEJ-LBpjTQO8w_TQwixpOhECbLs1"
+
+# Where the "Surviving Peace" film is sold.
+documentary_buy: "https://ipc.vhx.tv/products/surviving-peace"
+
+# The podcast show on Spotify; its player lists new episodes by itself.
+spotify_show: "1Pk50fOwE5rHqPPPBTceui"
