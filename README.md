@@ -81,3 +81,14 @@ npm run build     # writes dist/
    [as GitHub explains](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site), run the action again and tick **Enforce HTTPS**.
 4. Before switching off WordPress, set `donate_link` in the settings: the old card form ran inside WordPress and cannot move.
 5. Submit `https://ipconfederation.org/sitemap.xml` in Google Search Console and Bing Webmaster Tools.
+
+## License
+
+Copyright © 2026 Israeli-Palestinian Confederation, Inc., a California nonprofit organization,
+15915 Ventura Blvd #302, Encino, CA 91436, USA.
+
+This website is free software: you can redistribute it and/or modify it under the terms of the
+[GNU Affero General Public License](LICENSE), version 3 or any later version. It comes without any warranty.
+
+Material that belongs to others, such as photographs of guests and articles from newspapers, remains the property of
+its owners and is not covered by this license.
