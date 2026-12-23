@@ -1,5 +1,5 @@
 ---
-title: "Hanan Shlezinger"
+title: "Hanan Schlesinger"
 photo: "hanan-shlezinger.webp"
 order: 200
 ---

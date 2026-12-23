@@ -2,7 +2,7 @@
 title: "Simulation with Hanan Schlesinger, a Zionist Orthodox Rabbi Who Resides in the West Bank, and Noor Awad, a Palestinian Activist"
 date: 2024-07-21
 time: "9:00 am"
-end_time: "11:00 pm"
+end_time: "11:00 am"
 register: "https://us02web.zoom.us/meeting/register/tZEvdumhqTwrGdxbG5u4dWn3dKKtKRwaF1CB"
 image: "hanan-schlesinger-noor-awad.webp"
 ---

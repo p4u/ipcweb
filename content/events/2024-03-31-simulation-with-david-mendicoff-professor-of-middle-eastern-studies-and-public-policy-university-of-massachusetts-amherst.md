@@ -1,5 +1,5 @@
 ---
-title: "Simulation with David Mendicoff, Professor of Middle Eastern Studies and Public Policy, University of Massachusetts-Amherst"
+title: "Simulation with David Mednicoff, Professor of Middle Eastern Studies and Public Policy, University of Massachusetts-Amherst"
 date: 2024-03-31
 time: "9:00 am"
 end_time: "11:00 am"

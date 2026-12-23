@@ -1,5 +1,5 @@
 ---
-title: "Ziad Abdul Mahmoud Sabati"
+title: "Ziad Abdul Mahmoud Sabatin"
 photo: "ziad-abdul-mahmoud-sabatin.webp"
 order: 220
 ---

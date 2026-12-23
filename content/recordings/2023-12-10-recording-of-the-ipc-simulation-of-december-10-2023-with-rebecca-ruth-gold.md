@@ -1,5 +1,5 @@
 ---
-title: "Recording of the IPC simulation of December 10, 2023, with Rebecca Ruth Gold"
+title: "Recording of the IPC simulation of December 10, 2023, with Rebecca Ruth Gould"
 date: 2023-12-10
 video: "https://www.youtube.com/watch?v=uzb_yA8Z_q8"
 image: "ruth-gould.webp"

@@ -2,7 +2,7 @@
 title: "Simulation with Professor Omer Bartov of Brown University an Authority on Holocaust and Genocide"
 date: 2024-01-07
 time: "9:00 am"
-end_time: "11:00 pm"
+end_time: "11:00 am"
 register: "https://us02web.zoom.us/meeting/register/tZIofuuuqD0uGNfMni1dPmjAPdVm_GQ4qa9m#/registration"
 image: "omer-bartove.webp"
 ---

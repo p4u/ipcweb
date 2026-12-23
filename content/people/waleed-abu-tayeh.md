@@ -1,5 +1,5 @@
 ---
-title: "Waleed Abu -Tayeh"
+title: "Waleed Abu-Tayeh"
 photo: "waleed-abu-tayeh.webp"
 order: 1080
 ---

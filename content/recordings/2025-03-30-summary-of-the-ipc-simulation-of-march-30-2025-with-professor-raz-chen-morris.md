@@ -1,5 +1,5 @@
 ---
-title: "Summary of the IPC simulation of March 30, 2025, with Professor Raz-Chen Morris"
+title: "Summary of the IPC simulation of March 30, 2025, with Professor Raz Chen-Morris"
 date: 2025-03-30
 video: "https://www.youtube.com/watch?v=P9Su-La1e9o"
 image: "raz-morris.webp"

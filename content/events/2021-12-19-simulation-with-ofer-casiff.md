@@ -1,5 +1,5 @@
 ---
-title: "Simulation with Ofer Casiff"
+title: "Simulation with Ofer Cassif"
 date: 2021-12-19
 time: "9:00 am"
 end_time: "11:00 am"

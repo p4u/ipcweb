@@ -1,5 +1,5 @@
 ---
-title: "Recording of the IPC January 7, 2024, simulation with Professor Omer Bar-Tov"
+title: "Recording of the IPC January 7, 2024, simulation with Professor Omer Bartov"
 date: 2024-01-07
 video: "https://www.youtube.com/watch?v=J0SrBINn330"
 image: "omer-bartove.webp"

@@ -1,5 +1,5 @@
 ---
-title: "Nurit Peled Elhanan"
+title: "Nurit Peled-Elhanan"
 photo: "nurit-peled.webp"
 order: 510
 ---
