@@ -84,7 +84,7 @@ npm run build     # writes dist/
 
 ## License
 
-Copyright © 2026 Israeli-Palestinian Confederation, Inc., a California nonprofit organization,
+Copyright © 2026 IPC Association (Israeli-Palestinian Confederation, Inc.), a California nonprofit organization,
 15915 Ventura Blvd #302, Encino, CA 91436, USA.
 
 This website is free software: you can redistribute it and/or modify it under the terms of the
